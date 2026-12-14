@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymHub Indonesia - Marketplace & Jaringan Kebugaran Nasional</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #cbd5e1;
+        }
+        .clean-card {
+            background-color: #131b2e;
+            border: 1px solid #1e293b;
+            transition: all 0.25s ease;
+        }
+        .clean-card:hover {
+            border-color: #10b981;
+            transform: translateY(-2px);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 flex flex-col min-h-screen">
+
+    <!-- Top Demo Role Bar -->
+    <div class="bg-[#0f172a] border-b border-slate-800/80 px-4 py-2 text-xs">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-slate-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>GymHub Indonesia &bull; Marketplace Kebugaran Nasional dengan Verifikasi NIB, SKU & Titik Koordinat Presisi</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="text-slate-500 mr-1 hidden sm:inline">Ganti Peran:</span>
+                <button onclick="quickSwitchRole('pelanggan')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-medium transition">
+                    <i class="fa-solid fa-user mr-1"></i> Pelanggan
+                </button>
+                <button onclick="quickSwitchRole('mitra')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-medium transition">
+                    <i class="fa-solid fa-store mr-1"></i> Mitra Gym
+                </button>
+                <button onclick="quickSwitchRole('admin')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-400 font-medium transition">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Admin Audit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clean Header / Navbar -->
+    <header class="bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/70 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            
+            <!-- Brand Logo -->
+            <a href="index.html" class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-base shadow-sm">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-black tracking-tight text-white">Gym<span class="text-emerald-400">Hub</span></span>
+                    <span class="text-[10px] bg-slate-800 text-emerald-400 font-bold px-1.5 py-0.5 rounded ml-1 border border-slate-700">INDONESIA</span>
+                </div>
+            </a>
+
+            <!-- Nav Links Bersih -->
+            <nav class="hidden md:flex items-center space-x-6 text-xs font-medium text-slate-300">
+                <a href="#katalog" class="text-emerald-400 font-semibold hover:text-emerald-300 transition">Jelajah Gym</a>
+                <a href="#pilar-nasional" class="hover:text-white transition">5 Pilar Nasional</a>
+                <a href="#kalkulator" class="hover:text-white transition">Kalkulator BMI</a>
+                <a href="#edukasi" class="hover:text-white transition">Panduan Latihan</a>
+                <a href="#testimoni" class="hover:text-white transition">Ulasan Member</a>
+            </nav>
+
+            <!-- Nav Actions -->
+            <div class="flex items-center space-x-3">
+                <a href="auth.html?role=mitra" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#172033] hover:bg-slate-800 border border-amber-500/30 text-amber-300 text-xs font-medium transition">
+                    <i class="fa-solid fa-handshake"></i> Daftar Mitra (NIB/SKU)
+                </a>
+                <button onclick="openModal('quickQrModal')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#172033] hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium transition">
+                    <i class="fa-solid fa-qrcode text-emerald-400"></i> QR Pass
+                </button>
+                <div id="navUserBadge"></div>
+                <button onclick="toggleMobileMenu()" class="md:hidden text-slate-300 hover:text-white text-lg p-1.5">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-[#0f172a] border-b border-slate-800 px-4 py-3 space-y-2 text-xs">
+            <a href="#katalog" onclick="toggleMobileMenu()" class="block py-2 text-emerald-400 font-medium">Jelajah Gym</a>
+            <a href="#pilar-nasional" onclick="toggleMobileMenu()" class="block py-2 text-slate-300">5 Pilar Nasional</a>
+            <a href="#kalkulator" onclick="toggleMobileMenu()" class="block py-2 text-slate-300">Kalkulator BMI</a>
+            <a href="#edukasi" onclick="toggleMobileMenu()" class="block py-2 text-slate-300">Panduan Latihan Alat</a>
+            <a href="#testimoni" onclick="toggleMobileMenu()" class="block py-2 text-slate-300">Ulasan Pengguna</a>
+            <a href="auth.html?role=mitra" class="block py-2 text-amber-400 font-medium">Pendaftaran Mitra (NIB & SKU)</a>
+            <div class="pt-2 border-t border-slate-800 flex gap-2">
+                <a href="dashboard-pelanggan.html" class="flex-1 py-2 text-center bg-emerald-600/20 text-emerald-400 rounded-lg">Dashboard</a>
+                <a href="auth.html" class="flex-1 py-2 text-center bg-slate-800 text-slate-300 rounded-lg">Masuk Akun</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Clean Hero Section (Skala Nasional) -->
+    <section class="py-14 md:py-20 px-4 border-b border-slate-800/60 bg-gradient-to-b from-[#0f172a] to-[#0b0f19]">
+        <div class="max-w-4xl mx-auto text-center space-y-5">
+            <span class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-500/20">
+                <i class="fa-solid fa-earth-asia text-[10px]"></i> Jaringan Gym Resmi Berskala Nasional di Seluruh Kota Besar Indonesia
+            </span>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                Cari Tempat Gym di Seluruh Indonesia, <br class="hidden sm:inline">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Cek Koordinat, Pesan & Langsung Latihan.</span>
+            </h1>
+            <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed">
+                GymHub Indonesia menghubungkan member ke pusat kebugaran terverifikasi legal (NIB & SKU) di Jakarta, Bandung, Surabaya, Yogyakarta, Bali, Padang, Medan, Makassar, dan kota lainnya dengan QR Pass presensi digital.
+            </p>
+
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+                <a href="#katalog" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-sm inline-flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i> Jelajahi Gym Nasional
+                </a>
+                <a href="auth.html?role=mitra" class="bg-[#172033] hover:bg-slate-800 text-amber-300 border border-amber-500/30 font-semibold px-5 py-3 rounded-xl text-xs uppercase tracking-wider transition inline-flex items-center gap-2">
+                    <i class="fa-solid fa-file-contract text-amber-400"></i> Gabung Mitra (Verifikasi NIB/SKU)
+                </a>
+            </div>
+
+            <!-- Alur Marketplace Sederhana -->
+            <div class="pt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-3xl mx-auto">
+                <div class="p-3.5 rounded-2xl bg-[#131b2e] border border-slate-800">
+                    <span class="text-emerald-400 font-bold text-xs">1. Pilih Kota & Titik Koordinat</span>
+                    <p class="text-[11px] text-slate-400 mt-1">Cek lokasi presisi melalui Google Maps sebelum datang berlatih.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#131b2e] border border-slate-800">
+                    <span class="text-emerald-400 font-bold text-xs">2. Mitra Legalitas Terverifikasi</span>
+                    <p class="text-[11px] text-slate-400 mt-1">Seluruh mitra memiliki NIB, SKU, dan izin usaha resmi.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[#131b2e] border border-slate-800">
+                    <span class="text-emerald-400 font-bold text-xs">3. Presensi QR Pass Nasional</span>
+                    <p class="text-[11px] text-slate-400 mt-1">Tiket QR langsung terbit, praktis untuk latihan di kota mana saja.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5 PILAR GYMHUB NASIONAL -->
+    <section id="pilar-nasional" class="py-12 px-4 bg-[#0d1424] border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-3 py-0.5 rounded-full border border-emerald-500/20 uppercase tracking-wider">
+                    <i class="fa-solid fa-shield-halved"></i> Fondasi Standar Technopreneurship
+                </span>
+                <h2 class="text-xl md:text-2xl font-black text-white">5 Pilar Utama GymHub Skala Nasional</h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Kerangka strategis komprehensif yang menjamin legalitas, keandalan teknologi, keberlanjutan bisnis, dan kenyamanan member di seluruh Indonesia.
+                </p>
+            </div>
+
+            <!-- Symmetrical 5-Column Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <!-- Pilar 1 -->
+                <div class="clean-card p-4 rounded-xl flex flex-col justify-between hover:border-emerald-500/40 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-black text-xs border border-emerald-500/20">01</span>
+                            <span class="text-[9px] font-bold text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded">Legalitas</span>
+                        </div>
+                        <h3 class="text-xs font-bold text-white mb-1.5">Legalitas Resmi Terpadu</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">
+                            Kepatuhan penuh hukum usaha RI agar operasional berstandar nasional.
+                        </p>
+                    </div>
+                    <ul class="text-[10px] text-slate-400 space-y-1.5 border-t border-slate-800/70 pt-2.5">
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[8px]"></i> <span><strong>NIB OSS:</strong> KBLI 63122 & 93118.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[8px]"></i> <span><strong>PSE Kominfo:</strong> Terdaftar resmi.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[8px]"></i> <span><strong>Badan Usaha (PT/CV):</strong> NPWP & MOU sah.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Pilar 2 -->
+                <div class="clean-card p-4 rounded-xl flex flex-col justify-between hover:border-cyan-500/40 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center font-black text-xs border border-cyan-500/20">02</span>
+                            <span class="text-[9px] font-bold text-cyan-400 uppercase tracking-wider bg-cyan-500/10 px-2 py-0.5 rounded">Teknologi</span>
+                        </div>
+                        <h3 class="text-xs font-bold text-white mb-1.5">Infrastruktur Multi-Kota</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">
+                            Sistem terpadu lintas zona waktu (WIB, WITA, WIT) dengan navigasi satelit.
+                        </p>
+                    </div>
+                    <ul class="text-[10px] text-slate-400 space-y-1.5 border-t border-slate-800/70 pt-2.5">
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-cyan-400 mt-0.5 text-[8px]"></i> <span><strong>Universal QR Pass:</strong> 1 akun akses nasional.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-cyan-400 mt-0.5 text-[8px]"></i> <span><strong>Payment Gateway BI:</strong> QRIS & VA multi-bank.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-cyan-400 mt-0.5 text-[8px]"></i> <span><strong>GIS Satelit:</strong> Koordinat Google Maps.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Pilar 3 -->
+                <div class="clean-card p-4 rounded-xl flex flex-col justify-between hover:border-amber-500/40 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center font-black text-xs border border-amber-500/20">03</span>
+                            <span class="text-[9px] font-bold text-amber-400 uppercase tracking-wider bg-amber-500/10 px-2 py-0.5 rounded">Bisnis</span>
+                        </div>
+                        <h3 class="text-xs font-bold text-white mb-1.5">Model Bisnis & Finansial</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">
+                            Monetisasi berkelanjutan yang adil dan menguntungkan mitra.
+                        </p>
+                    </div>
+                    <ul class="text-[10px] text-slate-400 space-y-1.5 border-t border-slate-800/70 pt-2.5">
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-amber-400 mt-0.5 text-[8px]"></i> <span><strong>GymHub All-Access:</strong> Langganan multi-cabang.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-amber-400 mt-0.5 text-[8px]"></i> <span><strong>Split Payment:</strong> Komisi otomatis transparan.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-amber-400 mt-0.5 text-[8px]"></i> <span><strong>Corporate B2B:</strong> Program kebugaran kantor.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Pilar 4 -->
+                <div class="clean-card p-4 rounded-xl flex flex-col justify-between hover:border-purple-500/40 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center font-black text-xs border border-purple-500/20">04</span>
+                            <span class="text-[9px] font-bold text-purple-400 uppercase tracking-wider bg-purple-500/10 px-2 py-0.5 rounded">Mutu & K3</span>
+                        </div>
+                        <h3 class="text-xs font-bold text-white mb-1.5">Standarisasi SOP & K3</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">
+                            Kendali mutu ketat untuk rasa aman dan kenyamanan member.
+                        </p>
+                    </div>
+                    <ul class="text-[10px] text-slate-400 space-y-1.5 border-t border-slate-800/70 pt-2.5">
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-purple-400 mt-0.5 text-[8px]"></i> <span><strong>Tiering Fasilitas:</strong> Silver & Gold terstandar.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-purple-400 mt-0.5 text-[8px]"></i> <span><strong>Trainer Bersertifikat:</strong> APKI / NASM resmi.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-purple-400 mt-0.5 text-[8px]"></i> <span><strong>K3 & Sanitasi:</strong> Kotak P3K & higienitas alat.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Pilar 5 -->
+                <div class="clean-card p-4 rounded-xl flex flex-col justify-between hover:border-rose-500/40 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center font-black text-xs border border-rose-500/20">05</span>
+                            <span class="text-[9px] font-bold text-rose-400 uppercase tracking-wider bg-rose-500/10 px-2 py-0.5 rounded">Ekspansi</span>
+                        </div>
+                        <h3 class="text-xs font-bold text-white mb-1.5">Ekspansi & Komunitas</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">
+                            Pertumbuhan jejaring kebugaran bertahap di seluruh nusantara.
+                        </p>
+                    </div>
+                    <ul class="text-[10px] text-slate-400 space-y-1.5 border-t border-slate-800/70 pt-2.5">
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-rose-400 mt-0.5 text-[8px]"></i> <span><strong>Penetrasi Kota:</strong> Metro Tier-1 & Tier-2.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-rose-400 mt-0.5 text-[8px]"></i> <span><strong>Tarif Mahasiswa:</strong> Diskon KTM di kota kampus.</span></li>
+                        <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-rose-400 mt-0.5 text-[8px]"></i> <span><strong>Komunitas Atlet:</strong> Sinergi runner & calisthenics.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="katalog" class="py-12 px-4 max-w-7xl mx-auto space-y-6 flex-1">
+        
+        <!-- Header & Search -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-800/60 pb-5">
+            <div>
+                <span class="text-emerald-400 text-[10px] font-bold uppercase tracking-wider">Jaringan Kebugaran Seluruh Indonesia</span>
+                <h2 class="text-xl md:text-2xl font-bold text-white mt-0.5">Daftar Mitra Gym Skala Nasional</h2>
+                <p class="text-xs text-slate-400 mt-1">Cari berdasarkan kota atau provinsi, periksa titik koordinat peta satelit, dan pesan paket latihan.</p>
+            </div>
+            <div class="w-full md:w-80">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                    <input type="text" id="searchGymInput" placeholder="Cari nama gym, kota, atau daerah..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#131b2e] border border-slate-700/80 text-slate-200 placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition" onkeyup="filterGyms()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Kota Skala Nasional (Pill Chips) -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+            <span class="text-xs text-slate-500 whitespace-nowrap mr-1"><i class="fa-solid fa-city text-emerald-400 mr-1"></i> Filter Kota:</span>
+            <button onclick="filterByKota('semua')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-emerald-500 text-slate-950 transition">Semua Kota</button>
+            <button onclick="filterByKota('Jakarta')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Jakarta</button>
+            <button onclick="filterByKota('Bandung')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Bandung</button>
+            <button onclick="filterByKota('Surabaya')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Surabaya</button>
+            <button onclick="filterByKota('Yogyakarta')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Yogyakarta</button>
+            <button onclick="filterByKota('Denpasar')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Bali (Denpasar)</button>
+            <button onclick="filterByKota('Padang')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Padang</button>
+            <button onclick="filterByKota('Medan')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Medan</button>
+            <button onclick="filterByKota('Makassar')" class="kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition">Makassar</button>
+        </div>
+
+        <!-- Grid Katalog Gym -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2" id="gymCatalogGrid">
+            <!-- Populated via JS -->
+        </div>
+
+    </section>
+
+    <!-- SECTION KALKULATOR BMI -->
+    <section id="kalkulator" class="py-14 px-4 bg-[#0f172a] border-t border-slate-800/80">
+        <div class="max-w-4xl mx-auto clean-card rounded-3xl p-6 md:p-8">
+            <div class="text-center max-w-xl mx-auto mb-6">
+                <span class="text-emerald-400 text-xs font-semibold uppercase tracking-wider">Kalkulator Kebugaran</span>
+                <h2 class="text-xl md:text-2xl font-bold text-white mt-1">Cek Indeks Massa Tubuh (BMI) Anda</h2>
+                <p class="text-xs text-slate-400 mt-1">Periksa status berat badan Anda untuk menentukan target porsi latihan sebelum memilih paket.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <div class="space-y-3.5 text-xs">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Berat Badan (kg)</label>
+                        <input type="number" id="bmiWeight" placeholder="Contoh: 65" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Tinggi Badan (cm)</label>
+                        <input type="number" id="bmiHeight" placeholder="Contoh: 170" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <button onclick="calculateBMI()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl transition text-xs">
+                        Hitung Skor BMI
+                    </button>
+                </div>
+
+                <div class="bg-[#0b0f19] p-6 rounded-2xl border border-slate-800 text-center flex flex-col justify-center min-h-[160px]">
+                    <span class="text-slate-400 text-[11px] font-semibold uppercase">Hasil Skor BMI</span>
+                    <div id="bmiResultValue" class="text-3xl font-black text-emerald-400 my-1.5">-</div>
+                    <p id="bmiResultCategory" class="text-xs text-slate-400 leading-relaxed">Masukkan berat dan tinggi badan di samping untuk melihat analisa kesehatan tubuh Anda.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION EDUKASI ALAT -->
+    <section id="edukasi" class="py-14 px-4 max-w-7xl mx-auto space-y-8">
+        <div class="text-center max-w-xl mx-auto">
+            <span class="text-emerald-400 text-xs font-semibold uppercase tracking-wider">Panduan Pemula</span>
+            <h2 class="text-xl md:text-2xl font-bold text-white mt-1">Panduan Penggunaan Alat Fitness</h2>
+            <p class="text-xs text-slate-400 mt-1">Gunakan mesin kebugaran dengan teknik yang benar agar aman dan optimal.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="clean-card p-5 rounded-2xl space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-arrows-down-to-line"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-sm">Lat Pulldown</h4>
+                        <span class="text-[10px] text-slate-400">Target: Otot Punggung & Biceps</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Kunci bantalan paha, pegang bar lebih lebar dari bahu, tarik ke dada atas dengan punggung tegak, lalu lepaskan perlahan.
+                </p>
+            </div>
+
+            <div class="clean-card p-5 rounded-2xl space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-child-reaching"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-sm">Chest Press</h4>
+                        <span class="text-[10px] text-slate-400">Target: Otot Dada & Triceps</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Atur kursi sejajar dada tengah, sandarkan punggung rata, dorong pegangan ke depan tanpa mengunci siku sepenuhnya.
+                </p>
+            </div>
+
+            <div class="clean-card p-5 rounded-2xl space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-person-walking"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-sm">Treadmill Otomatis</h4>
+                        <span class="text-[10px] text-slate-400">Target: Kardio & Stamina</span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Pasang safety key pada pakaian, mulai dari kecepatan jalan santai, lalu naikkan bertahap sesuai zona detak jantung latihan.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION ULASAN REAL MEMBER NASIONAL -->
+    <section id="testimoni" class="py-14 px-4 bg-[#0f172a] border-t border-slate-800/80">
+        <div class="max-w-7xl mx-auto space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2">
+                <div>
+                    <span class="text-emerald-400 text-xs font-semibold uppercase tracking-wider">Transparansi Ulasan</span>
+                    <h2 class="text-xl md:text-2xl font-bold text-white mt-0.5">Ulasan dari Member Gym se-Indonesia</h2>
+                </div>
+                <a href="dashboard-pelanggan.html" class="text-emerald-400 hover:text-emerald-300 text-xs font-medium">
+                    Tulis Ulasan Anda di Dashboard &rarr;
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="homeReviewsList">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Clean Footer -->
+    <footer class="mt-auto bg-[#0b0f19] border-t border-slate-800/70 py-8 px-4 text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+            <div>
+                <p class="text-white font-bold">GymHub Indonesia &bull; Technopreneurship Project</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Platform Marketplace & Jaringan Kebugaran Nasional Berizin Resmi (NIB, SKU & Legalitas)</p>
+            </div>
+            <div class="flex items-center gap-4 text-slate-400 text-[11px]">
+                <a href="index.html" class="hover:text-emerald-400">Beranda Nasional</a>
+                <a href="detail-gym.html" class="hover:text-emerald-400">Pilihan Paket</a>
+                <a href="auth.html?role=mitra" class="hover:text-amber-400">Daftar Mitra (NIB/SKU)</a>
+                <a href="dashboard-pelanggan.html" class="hover:text-emerald-400">Dashboard Pelanggan</a>
+                <a href="dashboard-mitra.html" class="hover:text-amber-400">Dashboard Mitra</a>
+                <a href="dashboard-admin.html" class="hover:text-purple-400">Audit Admin</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL QUICK QR PASS -->
+    <div id="quickQrModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-[#131b2e] border border-slate-700/80 rounded-2xl max-w-sm w-full p-6 text-center relative shadow-2xl space-y-4">
+            <button onclick="closeModal('quickQrModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            <div>
+                <span class="text-emerald-400 text-[10px] font-bold uppercase tracking-wider">Digital Pass Nasional</span>
+                <h3 class="font-bold text-base text-white mt-1">Kartu Presensi Masuk Gym</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Tunjukkan saat Anda tiba di meja resepsionis mitra gym.</p>
+            </div>
+            
+            <div class="bg-white p-3 rounded-xl w-44 h-44 mx-auto flex items-center justify-center shadow-md">
+                <img id="quickQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=GH-PASS-DAFFA-TITANIUM-2026" alt="QR Pass" class="w-full h-full object-contain">
+            </div>
+
+            <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 text-left text-xs space-y-1">
+                <p class="text-slate-400">Nama: <strong id="quickQrName" class="text-white">Daffa Helmija</strong></p>
+                <p class="text-slate-400">Status: <span class="text-emerald-400 font-semibold">Member Aktif</span></p>
+            </div>
+
+            <a href="dashboard-pelanggan.html" class="block w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2 rounded-xl text-xs transition">
+                Buka Dashboard Lengkap &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script src="app.js"></script>
+    <script>
+        let currentKota = 'semua';
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('flex');
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function renderGyms() {
+            const gyms = getGyms();
+            const grid = document.getElementById('gymCatalogGrid');
+            const search = document.getElementById('searchGymInput').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = gyms.filter(gym => {
+                const gymKota = gym.kota || gym.kecamatan || "";
+                const gymProv = gym.provinsi || "";
+                const matchKota = (currentKota === 'semua' || gymKota.toLowerCase().includes(currentKota.toLowerCase()));
+                const matchSearch = gym.name.toLowerCase().includes(search) || 
+                                    gymKota.toLowerCase().includes(search) || 
+                                    gymProv.toLowerCase().includes(search) || 
+                                    gym.alamat.toLowerCase().includes(search);
+                return matchKota && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-10 text-center text-slate-500">
+                        <i class="fa-solid fa-dumbbell text-3xl mb-2 text-slate-600"></i>
+                        <p class="text-xs">Tidak ada gym yang cocok dengan filter atau kata kunci pencarian.</p>
+                        <button onclick="resetFilters()" class="text-emerald-400 text-xs mt-1 hover:underline">Tampilkan semua gym nasional</button>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(gym => {
+                const card = document.createElement('div');
+                card.className = "clean-card rounded-2xl overflow-hidden flex flex-col justify-between";
+                
+                // Koordinat & Maps
+                const lat = gym.koordinat ? gym.koordinat.lat : -6.2088;
+                const lng = gym.koordinat ? gym.koordinat.lng : 106.8456;
+                const mapsUrl = gym.koordinat ? gym.koordinat.googleMapsUrl : `https://www.google.com/maps?q=${lat},${lng}`;
+                const kotaLabel = gym.kota ? `${gym.kota}, ${gym.provinsi || 'Indonesia'}` : (gym.kecamatan || 'Indonesia');
+
+                // Legalitas NIB / SKU Badge
+                const nibText = gym.legalitas ? `NIB: ${gym.legalitas.nib}` : 'NIB Terdaftar';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="${gym.fotoUtama}" alt="${gym.name}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#131b2e] via-transparent to-transparent"></div>
+                            
+                            <!-- City & Location Badge -->
+                            <span class="absolute top-3 left-3 text-[10px] bg-slate-900/85 text-emerald-400 font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm border border-slate-700/60">
+                                <i class="fa-solid fa-location-dot mr-1 text-emerald-400"></i> ${kotaLabel}
+                            </span>
+                            
+                            <!-- Rating -->
+                            <span class="absolute top-3 right-3 text-[11px] bg-slate-900/85 text-amber-400 font-bold px-2 py-0.5 rounded-lg border border-slate-700/60">
+                                ★ ${gym.rating}
+                            </span>
+                        </div>
+                        
+                        <div class="p-5 pb-0">
+                            <!-- NIB & Status Verifikasi -->
+                            <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
+                                <span class="bg-blue-500/10 text-blue-400 text-[9px] font-semibold px-2 py-0.5 rounded border border-blue-500/20">
+                                    <i class="fa-solid fa-circle-check"></i> ${gym.statusVerifikasi || 'Terverifikasi'}
+                                </span>
+                                <span class="bg-slate-800 text-slate-400 text-[9px] font-mono px-1.5 py-0.5 rounded border border-slate-700" title="Nomor Induk Berusaha">
+                                    ${nibText}
+                                </span>
+                            </div>
+
+                            <h3 class="font-bold text-white text-base hover:text-emerald-400 transition cursor-pointer" onclick="location.href='detail-gym.html?id=${gym.id}'">${gym.name}</h3>
+                            <p class="text-xs text-slate-400 mt-1 line-clamp-1"><i class="fa-solid fa-map-pin mr-1 text-slate-500"></i> ${gym.alamat}</p>
+                            
+                            <!-- Titik Koordinat Presisi -->
+                            <div class="mt-2 flex items-center justify-between text-[11px] bg-[#0b0f19] px-2.5 py-1.5 rounded-lg border border-slate-800">
+                                <span class="font-mono text-slate-400 text-[10px]">
+                                    <i class="fa-solid fa-crosshairs text-emerald-400 mr-1"></i> ${lat}, ${lng}
+                                </span>
+                                <a href="${mapsUrl}" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-medium text-[10px] flex items-center gap-1">
+                                    <span>Peta</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                </a>
+                            </div>
+
+                            <p class="text-xs text-slate-300 mt-2 line-clamp-2 leading-relaxed">${gym.deskripsi}</p>
+                            
+                            <div class="flex flex-wrap gap-1 mt-3">
+                                ${gym.fasilitas.slice(0, 3).map(f => `<span class="text-[9px] bg-[#0b0f19] text-slate-400 border border-slate-800 px-2 py-0.5 rounded-md">${f}</span>`).join('')}
+                                ${gym.fasilitas.length > 3 ? `<span class="text-[9px] text-emerald-400 ml-1 mt-0.5">+${gym.fasilitas.length - 3} lainnya</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 pt-4">
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800/80 space-y-1 mb-3.5 text-xs">
+                            <div class="flex justify-between text-slate-400">
+                                <span>Paket Bulanan:</span>
+                                <strong class="text-emerald-400">${formatRupiah(gym.hargaBulanan)}/bln</strong>
+                            </div>
+                            <div class="flex justify-between text-slate-400 text-[11px]">
+                                <span>Mahasiswa (KTM):</span>
+                                <span class="text-amber-400 font-semibold">${formatRupiah(gym.hargaMahasiswa)}/bln</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="detail-gym.html?id=${gym.id}" class="text-center bg-[#172033] hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs font-medium transition border border-slate-700">
+                                Info Detail & Peta
+                            </a>
+                            <a href="detail-gym.html?id=${gym.id}#pesanSection" class="text-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2 rounded-xl text-xs font-bold transition">
+                                Pesan Paket
+                            </a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterByKota(kota) {
+            currentKota = kota;
+            const buttons = document.querySelectorAll('.kota-btn');
+            buttons.forEach(btn => {
+                const text = btn.innerText.trim();
+                if ((kota === 'semua' && text === 'Semua Kota') || text.toLowerCase().includes(kota.toLowerCase())) {
+                    btn.className = "kota-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-emerald-500 text-slate-950 transition";
+                } else {
+                    btn.className = "kota-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-[#172033] text-slate-300 hover:text-white transition";
+                }
+            });
+            renderGyms();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchGymInput').value = '';
+            filterByKota('semua');
+        }
+
+        function filterGyms() {
+            renderGyms();
+        }
+
+        function calculateBMI() {
+            const w = parseFloat(document.getElementById('bmiWeight').value);
+            const h = parseFloat(document.getElementById('bmiHeight').value);
+            if (!w || !h || w <= 0 || h <= 0) {
+                alert('Masukkan berat dan tinggi badan yang valid.');
+                return;
+            }
+
+            const m = h / 100;
+            const bmi = (w / (m * m)).toFixed(1);
+            let cat = '';
+            let color = '';
+
+            if (bmi < 18.5) {
+                cat = "Underweight (Kurang). Fokus pada peningkatan asupan nutrisi dan latihan beban ringan.";
+                color = "text-amber-400";
+            } else if (bmi < 24.9) {
+                cat = "Normal (Ideal). Kondisi tubuh seimbang. Pertahankan dengan latihan teratur.";
+                color = "text-emerald-400";
+            } else if (bmi < 29.9) {
+                cat = "Overweight (Kelebihan). Tingkatkan porsi kardio dan atur pola makan harian.";
+                color = "text-amber-400";
+            } else {
+                cat = "Obesitas. Dianjurkan konsultasi program latihan terpandu dengan instruktur.";
+                color = "text-rose-400";
+            }
+
+            document.getElementById('bmiResultValue').innerText = bmi;
+            const catEl = document.getElementById('bmiResultCategory');
+            catEl.innerText = cat;
+            catEl.className = `text-xs leading-relaxed font-medium ${color}`;
+        }
+
+        function renderHomeReviews() {
+            const container = document.getElementById('homeReviewsList');
+            const reviews = getReviews().slice(0, 4);
+            container.innerHTML = '';
+            reviews.forEach(r => {
+                const el = document.createElement('div');
+                el.className = "clean-card p-4 rounded-2xl flex flex-col justify-between text-xs";
+                el.innerHTML = `
+                    <div>
+                        <div class="text-amber-400 text-[11px] mb-1.5">
+                            ${'★'.repeat(r.rating)}
+                        </div>
+                        <p class="text-slate-300 leading-relaxed italic line-clamp-3">"${r.komentar}"</p>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-slate-800 flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-400 font-bold flex items-center justify-center text-xs">
+                            ${r.userName.charAt(0)}
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-white text-[11px]">${r.userName}</h5>
+                            <span class="text-[9px] text-slate-400">${r.role}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGyms();
+            renderHomeReviews();
+            const user = getCurrentUser();
+            if (user && document.getElementById('quickQrName')) {
+                document.getElementById('quickQrName').innerText = user.nama;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk & Pendaftaran Mitra Resmi - GymHub Indonesia</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #cbd5e1;
+        }
+        .clean-card {
+            background-color: #131b2e;
+            border: 1px solid #1e293b;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 flex flex-col min-h-screen">
+
+    <!-- Header Sederhana -->
+    <header class="bg-[#0b0f19]/90 border-b border-slate-800/70 px-4 py-3.5 sticky top-0 z-40">
+        <div class="max-w-2xl mx-auto flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <span class="text-base font-bold text-white">Gym<span class="text-emerald-400">Hub</span></span>
+                <span class="text-[10px] bg-slate-800 text-emerald-400 px-1.5 py-0.5 rounded border border-slate-700 font-semibold">NASIONAL</span>
+            </a>
+            <a href="index.html" class="text-xs text-slate-400 hover:text-white transition">&larr; Kembali ke Beranda</a>
+        </div>
+    </header>
+
+    <!-- MAIN AUTH -->
+    <main class="max-w-xl mx-auto px-4 py-8 flex-1 w-full space-y-5">
+        
+        <!-- Quick Demo Switcher -->
+        <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between items-center text-slate-400 text-[11px]">
+                <span class="font-semibold text-slate-300"><i class="fa-solid fa-wand-magic-sparkles text-emerald-400 mr-1"></i> Uji Coba Cepat (Demo Mode Skala Nasional)</span>
+                <span>Pilih role:</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="quickLogin('pelanggan')" class="py-2 px-2 bg-[#131b2e] hover:bg-[#1a243c] border border-slate-700/80 rounded-xl text-center transition">
+                    <span class="text-emerald-400 font-bold block text-xs">Pelanggan</span>
+                    <span class="text-[9px] text-slate-400">Rian Pratama</span>
+                </button>
+                <button onclick="quickLogin('mitra')" class="py-2 px-2 bg-[#131b2e] hover:bg-[#1a243c] border border-slate-700/80 rounded-xl text-center transition">
+                    <span class="text-amber-400 font-bold block text-xs">Mitra Gym</span>
+                    <span class="text-[9px] text-slate-400">Titanium Jakarta</span>
+                </button>
+                <button onclick="quickLogin('admin')" class="py-2 px-2 bg-[#131b2e] hover:bg-[#1a243c] border border-slate-700/80 rounded-xl text-center transition">
+                    <span class="text-purple-400 font-bold block text-xs">Admin Audit</span>
+                    <span class="text-[9px] text-slate-400">Verifikasi NIB/SKU</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="clean-card rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
+            
+            <!-- Tab Role: Pelanggan vs Mitra -->
+            <div class="flex bg-[#0b0f19] p-1 rounded-xl text-xs font-semibold">
+                <button id="tabCust" onclick="switchRoleTab('pelanggan')" class="flex-1 py-2 rounded-lg text-center bg-emerald-500 text-slate-950 font-bold transition">
+                    Member / Pelanggan
+                </button>
+                <button id="tabPart" onclick="switchRoleTab('mitra')" class="flex-1 py-2 rounded-lg text-center text-slate-400 hover:text-white transition">
+                    Mitra Pengelola Gym
+                </button>
+            </div>
+
+            <!-- Mode Toggle (Masuk vs Daftar) -->
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 text-xs">
+                <div>
+                    <h1 id="authTitle" class="text-base font-bold text-white">Masuk Akun Member</h1>
+                    <p id="authSubtitle" class="text-[11px] text-slate-400">Kelola pesanan dan QR pass gym Anda di seluruh Indonesia.</p>
+                </div>
+                <div class="flex gap-1 bg-[#0b0f19] p-1 rounded-lg text-[11px]">
+                    <button id="btnModeLogin" onclick="switchMode('login')" class="px-2.5 py-0.5 rounded font-bold bg-[#1e293b] text-white">Masuk</button>
+                    <button id="btnModeReg" onclick="switchMode('register')" class="px-2.5 py-0.5 rounded text-slate-400 hover:text-white">Daftar</button>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4 text-xs">
+                
+                <!-- Field Register Saja (Pelanggan) -->
+                <div id="custRegFields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Nama Lengkap Member</label>
+                        <input type="text" id="custRegName" placeholder="Contoh: Rian Pratama" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-1">Kota Domisili</label>
+                            <input type="text" id="custRegKota" placeholder="Contoh: Jakarta / Bandung / Padang" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-1">Kategori</label>
+                            <select id="custRegTipe" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                                <option value="Member Umum">Umum / Profesional</option>
+                                <option value="Mahasiswa (KTM)">Mahasiswa Aktif (KTM)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Field Khusus Pendaftaran Mitra (DOKUMEN RESMI: NIB, SKU, NPWP, KOORDINAT) -->
+                <div id="partnerRegFields" class="hidden space-y-4">
+                    
+                    <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-300 space-y-1">
+                        <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-shield-halved"></i> Standar Kemitraan Resmi GymHub Nasional</p>
+                        <p class="text-slate-400">Untuk menjaga kepercayaan pelanggan se-Indonesia, mitra wajib menyertakan legalitas usaha (NIB, SKU, NPWP) dan titik koordinat akurat.</p>
+                    </div>
+
+                    <!-- 1. Identitas Usaha & Lokasi -->
+                    <div class="space-y-2.5">
+                        <span class="text-[10px] text-amber-400 font-bold uppercase tracking-wider block">1. Identitas Brand & Lokasi Fisik</span>
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-1">Nama Brand / Usaha Gym</label>
+                            <input type="text" id="partnerGymName" placeholder="Contoh: Nusantara Fitness Center" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">Kota Cabang</label>
+                                <select id="partnerKota" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200" onchange="autoFillCoords(this.value)">
+                                    <option value="Jakarta Selatan">Jakarta Selatan</option>
+                                    <option value="Bandung">Bandung</option>
+                                    <option value="Surabaya">Surabaya</option>
+                                    <option value="Yogyakarta">Yogyakarta</option>
+                                    <option value="Denpasar">Denpasar (Bali)</option>
+                                    <option value="Padang">Padang</option>
+                                    <option value="Medan">Medan</option>
+                                    <option value="Makassar">Makassar</option>
+                                    <option value="Semarang">Semarang</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">Bentuk Badan Usaha</label>
+                                <select id="partnerBentukUsaha" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                                    <option>PT (Perseroan Terbatas)</option>
+                                    <option>CV (Persekutuan Komanditer)</option>
+                                    <option>Perorangan / UD</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-1">Alamat Lengkap Gym</label>
+                            <input type="text" id="partnerAlamat" placeholder="Nama Jalan, Kelurahan, Kecamatan, Kota" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                        </div>
+
+                        <!-- Titik Koordinat Gym -->
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-slate-300 font-medium text-[11px] flex items-center gap-1.5">
+                                    <i class="fa-solid fa-map-location-dot text-emerald-400"></i>
+                                    <span>Titik Koordinat Lokasi (Peta Satelit):</span>
+                                </label>
+                                <button type="button" onclick="detectCurrentLocation()" class="text-[10px] text-emerald-400 hover:underline">
+                                    <i class="fa-solid fa-crosshairs mr-1"></i> Deteksi Otomatis
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">Latitude:</span>
+                                    <input type="number" step="any" id="partnerLat" value="-6.2297" placeholder="-6.2297" class="w-full bg-[#131b2e] border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 font-mono text-xs">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">Longitude:</span>
+                                    <input type="number" step="any" id="partnerLng" value="106.8294" placeholder="106.8294" class="w-full bg-[#131b2e] border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 font-mono text-xs">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Dokumen Resmi Legalitas (NIB, SKU, NPWP, Rekening) -->
+                    <div class="space-y-2.5 border-t border-slate-800/80 pt-3">
+                        <span class="text-[10px] text-amber-400 font-bold uppercase tracking-wider block">2. Berkas & Dokumen Perizinan Resmi</span>
+                        
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-1">
+                                NIB (Nomor Induk Berusaha) <span class="text-rose-400">*</span>
+                            </label>
+                            <input type="text" id="partnerNib" placeholder="13 Digit NIB OSS (contoh: 9120003418921)" maxlength="13" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200 font-mono">
+                            <span class="text-[10px] text-slate-500">Nomor Induk Berusaha resmi dari OSS RBA Kementerian Investasi/BKPM.</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">Nomor SKU / Izin Usaha <span class="text-rose-400">*</span></label>
+                                <input type="text" id="partnerSku" placeholder="No. Surat Keterangan Usaha" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">NPWP Usaha / Badan <span class="text-rose-400">*</span></label>
+                                <input type="text" id="partnerNpwp" placeholder="00.000.000.0-000.000" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200 font-mono">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">Nama PIC / Penanggung Jawab</label>
+                                <input type="text" id="partnerOwnerName" placeholder="Nama sesuai KTP" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">NIK KTP Pemilik / PIC</label>
+                                <input type="text" id="partnerKtp" placeholder="16 Digit NIK KTP" maxlength="16" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200 font-mono">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-slate-300 font-medium mb-1">Nomor Rekening Bank Operasional Usaha</label>
+                            <input type="text" id="partnerRekening" placeholder="Contoh: BCA 800-112-9901 a.n PT Nusantara Fitness" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                            <span class="text-[10px] text-slate-500">Rekening ini digunakan untuk penyaluran otomatis pendapatan pemesanan member.</span>
+                        </div>
+
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 space-y-2">
+                            <label class="block text-slate-300 font-medium text-[11px]">Upload Berkas PDF / Scan (NIB, SKU, NPWP, Surat Izin):</label>
+                            <div class="flex items-center gap-2">
+                                <label class="flex-1 border border-dashed border-slate-700 hover:border-amber-400 rounded-xl p-2.5 text-center cursor-pointer transition text-slate-400 hover:text-slate-200">
+                                    <i class="fa-solid fa-file-pdf text-amber-400 mr-1.5"></i>
+                                    <span id="labelUploadDokumen">Pilih Dokumen NIB & SKU (.pdf / .zip / .jpg)</span>
+                                    <input type="file" class="hidden" onchange="handleFileSelected(this)">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Akun Utama (Email / Phone & Password) -->
+                <div class="border-t border-slate-800/80 pt-3 space-y-3">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Nomor WhatsApp atau Email Akun</label>
+                        <input type="text" id="authIdentifier" required placeholder="08xxxxxxxxxx atau email@domain.com" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1">Kata Sandi (Password)</label>
+                        <input type="password" id="authPassword" required placeholder="••••••••" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                    </div>
+                </div>
+
+                <button type="submit" id="btnSubmitAuth" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl transition text-xs mt-2 shadow-sm">
+                    Masuk Sekarang
+                </button>
+            </form>
+
+        </div>
+    </main>
+
+    <!-- SCRIPT -->
+    <script src="app.js"></script>
+    <script>
+        let currentRole = 'pelanggan';
+        let currentMode = 'login';
+        let uploadedDocName = "";
+
+        const CITY_COORDS = {
+            "Jakarta Selatan": { lat: -6.2297, lng: 106.8294 },
+            "Bandung": { lat: -6.8850, lng: 107.6136 },
+            "Surabaya": { lat: -7.2891, lng: 112.7410 },
+            "Yogyakarta": { lat: -7.7713, lng: 110.3775 },
+            "Denpasar": { lat: -8.6705, lng: 115.2126 },
+            "Padang": { lat: -0.8972, lng: 100.3543 },
+            "Medan": { lat: 3.5852, lng: 98.6672 },
+            "Makassar": { lat: -5.1477, lng: 119.4327 },
+            "Semarang": { lat: -6.9932, lng: 110.4203 }
+        };
+
+        function switchRoleTab(role) {
+            currentRole = role;
+            const tabCust = document.getElementById('tabCust');
+            const tabPart = document.getElementById('tabPart');
+            const custRegFields = document.getElementById('custRegFields');
+            const partnerRegFields = document.getElementById('partnerRegFields');
+
+            if (role === 'pelanggan') {
+                tabCust.className = "flex-1 py-2 rounded-lg text-center bg-emerald-500 text-slate-950 font-bold transition";
+                tabPart.className = "flex-1 py-2 rounded-lg text-center text-slate-400 hover:text-white transition";
+                if (currentMode === 'register') {
+                    custRegFields.classList.remove('hidden');
+                    partnerRegFields.classList.add('hidden');
+                }
+            } else {
+                tabCust.className = "flex-1 py-2 rounded-lg text-center text-slate-400 hover:text-white transition";
+                tabPart.className = "flex-1 py-2 rounded-lg text-center bg-amber-500 text-slate-950 font-bold transition";
+                if (currentMode === 'register') {
+                    custRegFields.classList.add('hidden');
+                    partnerRegFields.classList.remove('hidden');
+                }
+            }
+            updateText();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const btnLogin = document.getElementById('btnModeLogin');
+            const btnReg = document.getElementById('btnModeReg');
+            const custRegFields = document.getElementById('custRegFields');
+            const partnerRegFields = document.getElementById('partnerRegFields');
+
+            if (mode === 'login') {
+                btnLogin.className = "px-2.5 py-0.5 rounded font-bold bg-[#1e293b] text-white";
+                btnReg.className = "px-2.5 py-0.5 rounded text-slate-400 hover:text-white";
+                custRegFields.classList.add('hidden');
+                partnerRegFields.classList.add('hidden');
+            } else {
+                btnLogin.className = "px-2.5 py-0.5 rounded text-slate-400 hover:text-white";
+                btnReg.className = "px-2.5 py-0.5 rounded font-bold bg-[#1e293b] text-white";
+                if (currentRole === 'pelanggan') {
+                    custRegFields.classList.remove('hidden');
+                    partnerRegFields.classList.add('hidden');
+                } else {
+                    custRegFields.classList.add('hidden');
+                    partnerRegFields.classList.remove('hidden');
+                }
+            }
+            updateText();
+        }
+
+        function updateText() {
+            const title = document.getElementById('authTitle');
+            const subtitle = document.getElementById('authSubtitle');
+            const btn = document.getElementById('btnSubmitAuth');
+
+            if (currentRole === 'pelanggan') {
+                btn.className = "w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl transition text-xs mt-2";
+                if (currentMode === 'login') {
+                    title.innerText = "Masuk Akun Member";
+                    subtitle.innerText = "Kelola pesanan dan QR pass gym Anda se-Indonesia.";
+                    btn.innerText = "Masuk Sekarang";
+                } else {
+                    title.innerText = "Daftar Member Nasional Baru";
+                    subtitle.innerText = "Daftar untuk memesan paket gym di seluruh kota Indonesia.";
+                    btn.innerText = "Daftar Akun Member";
+                }
+            } else {
+                btn.className = "w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl transition text-xs mt-2";
+                if (currentMode === 'login') {
+                    title.innerText = "Portal Mitra Gym Nasional";
+                    subtitle.innerText = "Kelola fasilitas gym, legalitas NIB/SKU, dan pesanan masuk.";
+                    btn.innerText = "Masuk Portal Mitra";
+                } else {
+                    title.innerText = "Pendaftaran Kemitraan Gym Resmi";
+                    subtitle.innerText = "Daftarkan fasilitas kebugaran Anda dengan NIB, SKU, NPWP & Titik Koordinat.";
+                    btn.innerText = "Kirim Pengajuan Kemitraan (NIB/SKU)";
+                }
+            }
+        }
+
+        function autoFillCoords(cityName) {
+            if (CITY_COORDS[cityName]) {
+                document.getElementById('partnerLat').value = CITY_COORDS[cityName].lat;
+                document.getElementById('partnerLng').value = CITY_COORDS[cityName].lng;
+            }
+        }
+
+        function detectCurrentLocation() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    document.getElementById('partnerLat').value = pos.coords.latitude.toFixed(4);
+                    document.getElementById('partnerLng').value = pos.coords.longitude.toFixed(4);
+                    showNotification("Koordinat GPS perangkat Anda berhasil terdeteksi!");
+                }, err => {
+                    showNotification("Menggunakan koordinat default kota terpilih.");
+                });
+            } else {
+                showNotification("Geolocation tidak didukung browser ini.");
+            }
+        }
+
+        function handleFileSelected(input) {
+            if (input.files && input.files[0]) {
+                uploadedDocName = input.files[0].name;
+                document.getElementById('labelUploadDokumen').innerText = `✓ Berkas terpilih: ${uploadedDocName}`;
+                showNotification(`Dokumen legalitas ${uploadedDocName} terlampir.`);
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('authIdentifier').value.trim();
+
+            if (currentRole === 'pelanggan') {
+                let name = "Rian Pratama";
+                let kota = "Jakarta Selatan";
+
+                if (currentMode === 'register') {
+                    name = document.getElementById('custRegName').value.trim() || identifier.split('@')[0];
+                    kota = document.getElementById('custRegKota').value.trim() || "Jakarta Selatan";
+                }
+
+                setCurrentUser({
+                    role: "pelanggan",
+                    nama: name,
+                    email: identifier.includes('@') ? identifier : `${identifier}@member.gymhub`,
+                    phone: identifier.includes('@') ? '081234567890' : identifier,
+                    kota: kota,
+                    provinsi: "Indonesia",
+                    tipe: "Member Nasional"
+                });
+
+                showNotification(`Selamat datang di GymHub Nasional, ${name}!`);
+                setTimeout(() => window.location.href = "dashboard-pelanggan.html", 500);
+
+            } else {
+                // MITRA REGISTRASI DENGAN DOKUMEN RESMI (NIB, SKU, NPWP, KOORDINAT)
+                let owner = "Ir. Hendra Gunawan";
+                let gymName = "Titanium Elite Fitness Jakarta";
+                let targetGymId = "titanium-jakarta";
+                let kota = "Jakarta Selatan";
+
+                if (currentMode === 'register') {
+                    owner = document.getElementById('partnerOwnerName').value.trim() || "Pemilik Mitra";
+                    gymName = document.getElementById('partnerGymName').value.trim() || "Gym Mitra Nasional";
+                    kota = document.getElementById('partnerKota').value;
+                    targetGymId = "gym-" + Date.now();
+
+                    const lat = parseFloat(document.getElementById('partnerLat').value) || -6.2297;
+                    const lng = parseFloat(document.getElementById('partnerLng').value) || 106.8294;
+                    const nib = document.getElementById('partnerNib').value.trim() || "912088" + Math.floor(1000000 + Math.random() * 9000000);
+                    const sku = document.getElementById('partnerSku').value.trim() || `SKU/${kota.toUpperCase().slice(0,3)}/2026/01`;
+                    const npwp = document.getElementById('partnerNpwp').value.trim() || "01.234.567.8-012.000";
+                    const ktp = document.getElementById('partnerKtp').value.trim() || "3174" + Math.floor(100000000000 + Math.random() * 900000000000);
+                    const rekening = document.getElementById('partnerRekening').value.trim() || `BCA 880-990-1122 a.n ${owner}`;
+                    const bentukUsaha = document.getElementById('partnerBentukUsaha').value;
+                    const alamat = document.getElementById('partnerAlamat').value.trim() || `Jl. Pusat Olahraga No. 1, ${kota}`;
+
+                    // Buat object gym baru skala nasional dengan data koordinat & legalitas lengkap
+                    const newGym = {
+                        id: targetGymId,
+                        name: gymName,
+                        kota: kota,
+                        provinsi: "Indonesia",
+                        alamat: alamat,
+                        koordinat: {
+                            lat: lat,
+                            lng: lng,
+                            googleMapsUrl: `https://www.google.com/maps?q=${lat},${lng}`
+                        },
+                        rating: 5.0,
+                        reviewsCount: 1,
+                        hargaHarian: 35000,
+                        hargaBulanan: 200000,
+                        hargaMahasiswa: 150000,
+                        jamBuka: "06:00 - 22:00 WIB",
+                        deskripsi: `Pusat kebugaran resmi terdaftar di ${kota} dengan legalitas NIB & SKU terverifikasi. Menyediakan peralatan beban berstandar dan instruktur bersertifikasi.`,
+                        fotoUtama: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop&q=70",
+                        galeri: [
+                            "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&auto=format&fit=crop&q=70"
+                        ],
+                        fasilitas: ["Alat Angkat Beban Lengkap", "Kardio Area", "Loker & Kunci", "Shower", "Wi-Fi"],
+                        mitraId: "mitra-" + Date.now(),
+                        mitraNama: owner,
+                        legalitas: {
+                            nib: nib,
+                            sku: sku,
+                            npwp: npwp,
+                            ktpPic: ktp,
+                            bentukUsaha: bentukUsaha,
+                            rekeningBank: rekening,
+                            statusDokumen: uploadedDocName ? `Terlampir (${uploadedDocName})` : "Lengkap & Menunggu Verifikasi"
+                        },
+                        statusVerifikasi: "Menunggu Verifikasi" // Perlu diverifikasi admin
+                    };
+
+                    const gyms = getGyms();
+                    gyms.unshift(newGym);
+                    saveGyms(gyms);
+                }
+
+                setCurrentUser({
+                    role: "mitra",
+                    nama: owner,
+                    gymId: targetGymId,
+                    gymName: gymName,
+                    email: identifier.includes('@') ? identifier : `${identifier}@partner.gymhub`,
+                    kota: kota
+                });
+
+                showNotification(`Pendaftaran kemitraan ${gymName} berhasil dikirim! Menunggu verifikasi admin.`);
+                setTimeout(() => window.location.href = "dashboard-mitra.html", 600);
+            }
+        }
+
+        function quickLogin(role) {
+            quickSwitchRole(role);
+        }
+    </script>
+</body>
+</html>

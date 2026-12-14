@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Gym, Koordinat & Legalitas - GymHub Indonesia</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #cbd5e1;
+        }
+        .clean-card {
+            background-color: #131b2e;
+            border: 1px solid #1e293b;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 flex flex-col min-h-screen">
+
+    <!-- Top Role Demo Bar -->
+    <div class="bg-[#0f172a] border-b border-slate-800/80 px-4 py-2 text-xs">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-slate-400">
+                <a href="index.html" class="hover:text-emerald-400 transition">&larr; Kembali ke Katalog Gym Nasional</a>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="text-slate-500 mr-1 hidden sm:inline">Ganti Peran:</span>
+                <button onclick="quickSwitchRole('pelanggan')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-medium transition">
+                    <i class="fa-solid fa-user mr-1"></i> Pelanggan
+                </button>
+                <button onclick="quickSwitchRole('mitra')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-medium transition">
+                    <i class="fa-solid fa-store mr-1"></i> Mitra Gym
+                </button>
+                <button onclick="quickSwitchRole('admin')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-400 font-medium transition">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Admin Audit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clean Header -->
+    <header class="bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/70 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-base shadow-sm">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-black tracking-tight text-white">Gym<span class="text-emerald-400">Hub</span></span>
+                    <span class="text-[10px] bg-slate-800 text-emerald-400 font-semibold px-1.5 py-0.5 rounded ml-1 border border-slate-700">INDONESIA</span>
+                </div>
+            </a>
+
+            <div class="flex items-center space-x-3">
+                <select id="gymSelector" onchange="switchGym(this.value)" class="bg-[#172033] border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-1.5 focus:border-emerald-500 focus:outline-none">
+                    <!-- Loaded dynamically -->
+                </select>
+                <div id="navUserBadge"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Detail Layout -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- KOLOM KIRI (7 Kolom): Foto, Profil, Titik Koordinat, Dokumen Resmi & Ulasan Asli -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Galeri Foto Gym -->
+                <div class="clean-card rounded-2xl p-3.5">
+                    <div class="h-64 sm:h-80 rounded-xl overflow-hidden bg-slate-950 relative">
+                        <img id="mainGymImg" src="" alt="Foto Gym" class="w-full h-full object-cover">
+                        <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs text-slate-200 border border-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-dot text-emerald-400"></i>
+                            <span id="galleryKota">Jakarta Selatan, DKI Jakarta</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-2.5 overflow-x-auto pb-1" id="gymThumbnails"></div>
+                </div>
+
+                <!-- Informasi Utama Gym -->
+                <div class="clean-card rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                <span id="gymKotaBadge" class="bg-emerald-500/10 text-emerald-400 text-[10px] uppercase font-bold px-2.5 py-0.5 rounded border border-emerald-500/20">Jakarta Selatan</span>
+                                <span class="bg-blue-500/10 text-blue-400 text-[10px] uppercase font-semibold px-2 py-0.5 rounded border border-blue-500/20 flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check"></i> Mitra Resmi Terverifikasi
+                                </span>
+                            </div>
+                            <h1 id="gymTitle" class="text-xl sm:text-2xl font-bold text-white">Titanium Elite Fitness Jakarta</h1>
+                            <p id="gymAlamat" class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-map-pin mr-1 text-slate-500"></i> Alamat Gym</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold text-amber-400">★ <span id="gymRatingNum">4.9</span></div>
+                            <span id="gymReviewTotal" class="text-[11px] text-slate-500">(84 Ulasan)</span>
+                        </div>
+                    </div>
+
+                    <div class="border-y border-slate-800/80 py-3 grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">Jam Operasional:</span>
+                            <strong id="gymJam" class="text-slate-200">06:00 - 23:00 WIB</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[11px]">Penanggung Jawab / PIC:</span>
+                            <strong id="gymMitraNama" class="text-slate-200">Ir. Hendra Gunawan</strong>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-bold text-white uppercase tracking-wider mb-1.5">Deskripsi Fasilitas</h3>
+                        <p id="gymDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-bold text-white uppercase tracking-wider mb-2.5">Fasilitas Tersedia</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" id="gymFacilitiesGrid"></div>
+                    </div>
+                </div>
+
+                <!-- FITUR BARU: TITIK KOORDINAT & PETA LOKASI PRESISI (FITUR 3) -->
+                <div class="clean-card rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                        <div>
+                            <span class="text-emerald-400 text-[10px] font-bold uppercase tracking-wider">Lokasi Geografis Presisi</span>
+                            <h3 class="text-sm font-bold text-white mt-0.5">Titik Koordinat & Navigasi Lokasi</h3>
+                        </div>
+                        <a id="btnGoogleMapsDirect" href="#" target="_blank" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-diamond-turn-right text-[11px]"></i> Petunjuk Arah Maps
+                        </a>
+                    </div>
+
+                    <!-- Visual Info Koordinat -->
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800">
+                            <span class="text-slate-500 text-[10px] block font-semibold">Garis Lintang (Latitude):</span>
+                            <strong id="displayLat" class="text-emerald-400 font-mono text-sm">-6.2297</strong>
+                        </div>
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800">
+                            <span class="text-slate-500 text-[10px] block font-semibold">Garis Bujur (Longitude):</span>
+                            <strong id="displayLng" class="text-emerald-400 font-mono text-sm">106.8294</strong>
+                        </div>
+                    </div>
+
+                    <!-- Embed Map Preview (Interactive OpenStreetMap) -->
+                    <div class="rounded-xl overflow-hidden border border-slate-800 h-52 bg-[#0b0f19] relative">
+                        <iframe id="mapEmbedIframe" src="" width="100%" height="100%" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                    <p class="text-[10px] text-slate-500">
+                        <i class="fa-solid fa-circle-info text-emerald-400 mr-1"></i> Titik koordinat telah divalidasi oleh sistem GymHub untuk memastikan akurasi navigasi saat member check-in.
+                    </p>
+                </div>
+
+                <!-- FITUR BARU: DOKUMEN & LEGALITAS RESMI MITRA (NIB, SKU, NPWP) (FITUR 2) -->
+                <div class="clean-card rounded-2xl p-6 space-y-4">
+                    <div class="border-b border-slate-800/80 pb-3">
+                        <span class="text-amber-400 text-[10px] font-bold uppercase tracking-wider">Keamanan & Keabsahan Usaha</span>
+                        <h3 class="text-sm font-bold text-white mt-0.5">Dokumen Legalitas Resmi Mitra</h3>
+                        <p class="text-[11px] text-slate-400">Mitra ini telah diverifikasi memenuhi standar usaha rekreasi dan kebugaran nasional.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 space-y-1">
+                            <span class="text-slate-500 text-[10px] block">NIB (Nomor Induk Berusaha):</span>
+                            <strong id="displayNib" class="text-white font-mono">9120003418921</strong>
+                            <span class="text-[9px] text-emerald-400 block font-semibold">✓ Terdaftar OSS RBA BKPM</span>
+                        </div>
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 space-y-1">
+                            <span class="text-slate-500 text-[10px] block">SKU / Nomor Izin Usaha:</span>
+                            <strong id="displaySku" class="text-white font-mono">SKU/JAKSEL/084/X/2024</strong>
+                            <span class="text-[9px] text-blue-400 block font-semibold">✓ Izin Operasional Sah</span>
+                        </div>
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 space-y-1">
+                            <span class="text-slate-500 text-[10px] block">NPWP Usaha / Badan:</span>
+                            <strong id="displayNpwp" class="text-white font-mono">01.892.441.7-014.000</strong>
+                        </div>
+                        <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 space-y-1">
+                            <span class="text-slate-500 text-[10px] block">Bentuk Badan Hukum Usaha:</span>
+                            <strong id="displayBadanUsaha" class="text-amber-400">PT Titanium Kebugaran Indonesia</strong>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-file-shield text-emerald-400 text-lg"></i>
+                            <div>
+                                <span class="text-white font-semibold block text-[11px]">Audit Berkas Perizinan Resmi</span>
+                                <span class="text-[10px] text-slate-400" id="displayStatusDokumen">Lengkap & Tervalidasi</span>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-500/20">
+                            TERVERIFIKASI
+                        </span>
+                    </div>
+                </div>
+
+                <!-- FITUR 6: ULASAN PELANGGAN ASLI -->
+                <div class="clean-card rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Ulasan Pengguna Nyata</h3>
+                            <span class="text-[11px] text-slate-400">Pengalaman langsung dari member aktif di platform</span>
+                        </div>
+                        <button onclick="toggleReviewForm()" class="bg-[#172033] hover:bg-slate-700 text-emerald-400 px-3 py-1.5 rounded-xl text-xs font-medium transition border border-slate-700">
+                            <i class="fa-solid fa-pen mr-1"></i> Tulis Ulasan
+                        </button>
+                    </div>
+
+                    <!-- Form Tambah Ulasan -->
+                    <div id="reviewFormContainer" class="hidden bg-[#0b0f19] p-4 rounded-xl border border-slate-800 space-y-3 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-white">Tulis Ulasan Anda</span>
+                            <div class="flex items-center gap-1 text-amber-400 cursor-pointer" id="starSelector">
+                                <span onclick="setReviewRating(1)">★</span>
+                                <span onclick="setReviewRating(2)">★</span>
+                                <span onclick="setReviewRating(3)">★</span>
+                                <span onclick="setReviewRating(4)">★</span>
+                                <span onclick="setReviewRating(5)">★</span>
+                                <span id="ratingNumberText" class="text-slate-400 text-[11px] ml-1">5 Bintang</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="reviewAuthorName" placeholder="Nama Anda" class="w-full bg-[#131b2e] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200 text-xs">
+                            <select id="reviewAuthorRole" class="w-full bg-[#131b2e] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200 text-xs">
+                                <option>Member Umum</option>
+                                <option>Mahasiswa (KTM)</option>
+                                <option>Atlet / Binaragawan</option>
+                            </select>
+                        </div>
+
+                        <textarea id="reviewComment" rows="3" placeholder="Tuliskan pengalaman latihan Anda..." class="w-full bg-[#131b2e] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200 text-xs"></textarea>
+
+                        <div class="flex justify-end gap-2">
+                            <button onclick="toggleReviewForm()" class="px-3 py-1.5 bg-slate-800 text-slate-400 rounded-lg text-xs">Batal</button>
+                            <button onclick="submitUserReview()" class="px-4 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg text-xs">Kirim Ulasan</button>
+                        </div>
+                    </div>
+
+                    <!-- Reviews List -->
+                    <div class="space-y-3" id="reviewsContainer"></div>
+                </div>
+
+            </div>
+
+            <!-- KOLOM KANAN (5 Kolom): Form Pemesanan Paket -->
+            <div class="lg:col-span-5" id="pesanSection">
+                <div class="clean-card rounded-2xl p-6 sticky top-20 space-y-5">
+                    <div>
+                        <span class="text-emerald-400 text-[10px] font-bold uppercase tracking-wider">Pemesanan Online Terpadu</span>
+                        <h2 class="text-lg font-bold text-white mt-0.5">Pilih Paket & Tanggal Mulai</h2>
+                    </div>
+
+                    <form onsubmit="handleProceedToPayment(event)" class="space-y-4 text-xs">
+                        
+                        <!-- Pilihan Paket -->
+                        <div class="space-y-2">
+                            <label class="block text-slate-300 font-medium">1. Jenis Paket:</label>
+                            
+                            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-700/80 hover:border-emerald-500 cursor-pointer bg-[#0b0f19] transition">
+                                <div class="flex items-center gap-2.5">
+                                    <input type="radio" name="selectedPackage" value="monthly_umum" checked onchange="calculateOrderPrice()" class="text-emerald-500">
+                                    <div>
+                                        <p class="font-bold text-white">Monthly Pass Umum</p>
+                                        <p class="text-[10px] text-slate-400">Akses harian penuh selama 1 bulan</p>
+                                    </div>
+                                </div>
+                                <span id="priceLabelUmum" class="font-bold text-emerald-400">Rp 290.000</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-700/80 hover:border-amber-500 cursor-pointer bg-[#0b0f19] transition">
+                                <div class="flex items-center gap-2.5">
+                                    <input type="radio" name="selectedPackage" value="student" onchange="calculateOrderPrice()" class="text-amber-500">
+                                    <div>
+                                        <div class="flex items-center gap-1.5">
+                                            <p class="font-bold text-white">Student Rate (Mahasiswa)</p>
+                                            <span class="text-[9px] bg-amber-500/10 text-amber-300 px-1 py-0.2 rounded font-semibold">Khusus KTM</span>
+                                        </div>
+                                        <p class="text-[10px] text-slate-400">Tarif hemat mahasiswa perguruan tinggi</p>
+                                    </div>
+                                </div>
+                                <span id="priceLabelStudent" class="font-bold text-amber-400">Rp 210.000</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-700/80 hover:border-slate-500 cursor-pointer bg-[#0b0f19] transition">
+                                <div class="flex items-center gap-2.5">
+                                    <input type="radio" name="selectedPackage" value="daily" onchange="calculateOrderPrice()">
+                                    <div>
+                                        <p class="font-bold text-white">Daily Pass (1 Kali Datang)</p>
+                                        <p class="text-[10px] text-slate-400">Latihan harian fleksibel tanpa kontrak</p>
+                                    </div>
+                                </div>
+                                <span id="priceLabelDaily" class="font-bold text-slate-300">Rp 50.000</span>
+                            </label>
+                        </div>
+
+                        <!-- Durasi & Tanggal -->
+                        <div class="grid grid-cols-2 gap-3" id="durationSection">
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">Durasi:</label>
+                                <select id="packageDuration" onchange="calculateOrderPrice()" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                                    <option value="1">1 Bulan</option>
+                                    <option value="3">3 Bulan (-10%)</option>
+                                    <option value="6">6 Bulan (-20%)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-medium mb-1">Mulai Latihan:</label>
+                                <input type="date" id="orderStartDate" required onchange="calculateOrderPrice()" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                            </div>
+                        </div>
+
+                        <!-- Data Calon Member -->
+                        <div class="space-y-2 border-t border-slate-800/80 pt-3">
+                            <label class="block text-slate-300 font-medium">Data Calon Member:</label>
+                            <input type="text" id="custName" required placeholder="Nama Lengkap" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="tel" id="custPhone" required placeholder="WhatsApp (08xx)" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                                <input type="email" id="custEmail" required placeholder="Email" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Harga -->
+                        <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 space-y-1.5 text-xs">
+                            <div class="flex justify-between text-slate-400">
+                                <span>Harga Paket:</span>
+                                <span id="summaryBasePrice" class="text-white">Rp 290.000</span>
+                            </div>
+                            <div class="flex justify-between text-slate-400 text-[11px]">
+                                <span>Biaya Layanan & E-Card:</span>
+                                <span>Rp 2.500</span>
+                            </div>
+                            <div id="discountRow" class="hidden justify-between text-emerald-400 font-semibold text-[11px]">
+                                <span>Potongan Durasi:</span>
+                                <span id="summaryDiscount">- Rp 0</span>
+                            </div>
+                            <div class="flex justify-between text-white font-bold pt-2 border-t border-slate-800 text-sm">
+                                <span>Total Bayar:</span>
+                                <span id="summaryTotalPrice" class="text-emerald-400">Rp 292.500</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                            <span>Lanjut ke Pembayaran</span>
+                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- SCRIPT -->
+    <script src="app.js"></script>
+    <script>
+        let currentGym = null;
+        let selectedStar = 5;
+
+        function loadGymData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const gymId = urlParams.get('id') || 'titanium-jakarta';
+            currentGym = getGymById(gymId);
+
+            const selector = document.getElementById('gymSelector');
+            const gyms = getGyms();
+            selector.innerHTML = gyms.map(g => `<option value="${g.id}" ${g.id === currentGym.id ? 'selected' : ''}>${g.name} (${g.kota || g.kecamatan})</option>`).join('');
+
+            const kotaLabel = currentGym.kota ? `${currentGym.kota}, ${currentGym.provinsi || 'Indonesia'}` : (currentGym.kecamatan || 'Indonesia');
+            document.getElementById('galleryKota').innerText = kotaLabel;
+            document.getElementById('gymKotaBadge').innerText = currentGym.kota || currentGym.kecamatan;
+            document.getElementById('gymTitle').innerText = currentGym.name;
+            document.getElementById('gymAlamat').innerHTML = `<i class="fa-solid fa-map-pin mr-1 text-slate-500"></i> ${currentGym.alamat}`;
+            document.getElementById('gymRatingNum').innerText = currentGym.rating;
+            document.getElementById('gymReviewTotal').innerText = `(${currentGym.reviewsCount} Ulasan)`;
+            document.getElementById('gymJam').innerText = currentGym.jamBuka;
+            document.getElementById('gymMitraNama').innerText = currentGym.mitraNama;
+            document.getElementById('gymDesc').innerText = currentGym.deskripsi;
+
+            // TITIK KOORDINAT & PETA PRESISI
+            const lat = currentGym.koordinat ? currentGym.koordinat.lat : -6.2088;
+            const lng = currentGym.koordinat ? currentGym.koordinat.lng : 106.8456;
+            const mapsUrl = currentGym.koordinat ? currentGym.koordinat.googleMapsUrl : `https://www.google.com/maps?q=${lat},${lng}`;
+
+            document.getElementById('displayLat').innerText = lat;
+            document.getElementById('displayLng').innerText = lng;
+            document.getElementById('btnGoogleMapsDirect').href = mapsUrl;
+
+            // OpenStreetMap interactive preview
+            const mapIframe = document.getElementById('mapEmbedIframe');
+            mapIframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng-0.01}%2C${lat-0.007}%2C${lng+0.01}%2C${lat+0.007}&layer=mapnik&marker=${lat}%2C${lng}`;
+
+            // DOKUMEN RESMI MITRA (NIB, SKU, NPWP)
+            const legal = currentGym.legalitas || {
+                nib: "912000" + Math.floor(1000000 + Math.random() * 9000000),
+                sku: "SKU/RESMI/2026/01",
+                npwp: "01.882.102.4-012.000",
+                bentukUsaha: "PT Kebugaran Nasional",
+                statusDokumen: "Lengkap & Tervalidasi"
+            };
+
+            document.getElementById('displayNib').innerText = legal.nib;
+            document.getElementById('displaySku').innerText = legal.sku;
+            document.getElementById('displayNpwp').innerText = legal.npwp;
+            document.getElementById('displayBadanUsaha').innerText = legal.bentukUsaha || currentGym.name;
+            document.getElementById('displayStatusDokumen').innerText = legal.statusDokumen || "Lengkap & Tervalidasi";
+
+            // Foto & Galeri
+            const mainImg = document.getElementById('mainGymImg');
+            mainImg.src = currentGym.fotoUtama;
+            const thumbs = document.getElementById('gymThumbnails');
+            thumbs.innerHTML = '';
+            [currentGym.fotoUtama, ...(currentGym.galeri || [])].forEach((photo, idx) => {
+                const img = document.createElement('img');
+                img.src = photo;
+                img.className = "w-16 h-12 rounded-lg object-cover cursor-pointer border hover:border-emerald-500 transition " + (idx === 0 ? "border-emerald-500" : "border-slate-800 opacity-70");
+                img.onclick = () => {
+                    mainImg.src = photo;
+                    thumbs.querySelectorAll('img').forEach(el => {
+                        el.classList.remove('border-emerald-500');
+                        el.classList.add('border-slate-800', 'opacity-70');
+                    });
+                    img.classList.remove('border-slate-800', 'opacity-70');
+                    img.classList.add('border-emerald-500');
+                };
+                thumbs.appendChild(img);
+            });
+
+            // Fasilitas
+            const facGrid = document.getElementById('gymFacilitiesGrid');
+            facGrid.innerHTML = currentGym.fasilitas.map(f => `
+                <div class="flex items-center gap-1.5 bg-[#0b0f19] p-2 rounded-lg text-slate-300 text-[11px] border border-slate-800">
+                    <i class="fa-solid fa-check text-emerald-400 text-[10px]"></i>
+                    <span class="truncate">${f}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('priceLabelUmum').innerText = formatRupiah(currentGym.hargaBulanan);
+            document.getElementById('priceLabelStudent').innerText = formatRupiah(currentGym.hargaMahasiswa);
+            document.getElementById('priceLabelDaily').innerText = formatRupiah(currentGym.hargaHarian);
+
+            const today = new Date().toISOString().split('T')[0];
+            const startDateEl = document.getElementById('orderStartDate');
+            startDateEl.value = today;
+            startDateEl.min = today;
+
+            const user = getCurrentUser();
+            if (user) {
+                if (user.nama) document.getElementById('custName').value = user.nama;
+                if (user.phone) document.getElementById('custPhone').value = user.phone;
+                if (user.email) document.getElementById('custEmail').value = user.email;
+                document.getElementById('reviewAuthorName').value = user.nama;
+            }
+
+            calculateOrderPrice();
+            renderReviews();
+        }
+
+        function switchGym(id) {
+            window.location.href = `detail-gym.html?id=${id}`;
+        }
+
+        function calculateOrderPrice() {
+            if (!currentGym) return;
+            const packageType = document.querySelector('input[name="selectedPackage"]:checked').value;
+            const durationEl = document.getElementById('packageDuration');
+            const duration = parseInt(durationEl.value) || 1;
+
+            let basePrice = 0;
+            let discount = 0;
+
+            if (packageType === 'daily') {
+                document.getElementById('durationSection').style.display = 'none';
+                basePrice = currentGym.hargaHarian;
+            } else {
+                document.getElementById('durationSection').style.display = 'grid';
+                basePrice = (packageType === 'monthly_umum' ? currentGym.hargaBulanan : currentGym.hargaMahasiswa) * duration;
+                if (duration === 3) discount = Math.round(basePrice * 0.10);
+                if (duration === 6) discount = Math.round(basePrice * 0.20);
+            }
+
+            const fee = 2500;
+            const total = (basePrice - discount) + fee;
+
+            document.getElementById('summaryBasePrice').innerText = formatRupiah(basePrice);
+            const discRow = document.getElementById('discountRow');
+            if (discount > 0) {
+                discRow.classList.remove('hidden');
+                discRow.classList.add('flex');
+                document.getElementById('summaryDiscount').innerText = `- ${formatRupiah(discount)}`;
+            } else {
+                discRow.classList.add('hidden');
+                discRow.classList.remove('flex');
+            }
+            document.getElementById('summaryTotalPrice').innerText = formatRupiah(total);
+        }
+
+        function handleProceedToPayment(e) {
+            e.preventDefault();
+            const packageType = document.querySelector('input[name="selectedPackage"]:checked').value;
+            const duration = parseInt(document.getElementById('packageDuration').value) || 1;
+            const startDate = document.getElementById('orderStartDate').value;
+            const custName = document.getElementById('custName').value;
+            const custPhone = document.getElementById('custPhone').value;
+            const custEmail = document.getElementById('custEmail').value;
+
+            let packageName = "Monthly Pass Umum";
+            let unitPrice = currentGym.hargaBulanan;
+
+            if (packageType === 'daily') {
+                packageName = "Daily Pass (Harian)";
+                unitPrice = currentGym.hargaHarian;
+            } else if (packageType === 'student') {
+                packageName = "Student Rate Pass";
+                unitPrice = currentGym.hargaMahasiswa;
+            }
+
+            const startObj = new Date(startDate);
+            let endObj = new Date(startObj);
+            if (packageType === 'daily') {
+                endObj.setDate(endObj.getDate() + 1);
+            } else {
+                endObj.setMonth(endObj.getMonth() + duration);
+            }
+
+            let gross = unitPrice * (packageType === 'daily' ? 1 : duration);
+            let discount = 0;
+            if (duration === 3) discount = Math.round(gross * 0.10);
+            if (duration === 6) discount = Math.round(gross * 0.20);
+
+            const draft = {
+                gymId: currentGym.id,
+                gymNama: currentGym.name,
+                gymAlamat: currentGym.alamat,
+                kota: currentGym.kota || currentGym.kecamatan,
+                customerNama: custName,
+                customerPhone: custPhone,
+                customerEmail: custEmail,
+                paket: packageName,
+                durasiBulan: packageType === 'daily' ? 0 : duration,
+                tanggalMulai: startDate,
+                tanggalBerakhir: endObj.toISOString().split('T')[0],
+                hargaPaket: gross - discount,
+                biayaLayanan: 2500,
+                totalBayar: (gross - discount) + 2500
+            };
+
+            sessionStorage.setItem('gymhub_pending_order', JSON.stringify(draft));
+            window.location.href = 'pembayaran.html';
+        }
+
+        function toggleReviewForm() {
+            document.getElementById('reviewFormContainer').classList.toggle('hidden');
+        }
+
+        function setReviewRating(star) {
+            selectedStar = star;
+            const stars = document.querySelectorAll('#starSelector span:not(#ratingNumberText)');
+            stars.forEach((s, i) => {
+                s.className = i < star ? "text-amber-400" : "text-slate-600";
+            });
+            document.getElementById('ratingNumberText').innerText = `${star} Bintang`;
+        }
+
+        function submitUserReview() {
+            const name = document.getElementById('reviewAuthorName').value.trim();
+            const role = document.getElementById('reviewAuthorRole').value;
+            const comment = document.getElementById('reviewComment').value.trim();
+
+            if (!name || !comment) {
+                alert('Silakan isi nama dan komentar ulasan.');
+                return;
+            }
+
+            addReview({
+                gymId: currentGym.id,
+                userName: name,
+                role: role,
+                rating: selectedStar,
+                tanggal: new Date().toISOString().split('T')[0],
+                komentar: comment
+            });
+
+            showNotification('Ulasan berhasil disimpan!');
+            document.getElementById('reviewComment').value = '';
+            toggleReviewForm();
+            renderReviews();
+        }
+
+        function renderReviews() {
+            const container = document.getElementById('reviewsContainer');
+            const reviews = getReviews(currentGym.id);
+            container.innerHTML = '';
+
+            if (reviews.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 italic">Belum ada ulasan untuk gym ini.</p>`;
+                return;
+            }
+
+            reviews.forEach(r => {
+                const el = document.createElement('div');
+                el.className = "bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 text-xs space-y-1.5";
+                el.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-400 font-bold flex items-center justify-center text-[10px]">
+                                ${r.userName.charAt(0)}
+                            </span>
+                            <strong class="text-white text-[11px]">${r.userName}</strong>
+                            <span class="text-[10px] text-slate-500">&bull; ${r.role}</span>
+                        </div>
+                        <span class="text-amber-400 text-[11px]">${'★'.repeat(r.rating)}</span>
+                    </div>
+                    <p class="text-slate-300 pl-8 leading-relaxed">"${r.komentar}"</p>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGymData();
+        });
+    </script>
+</body>
+</html>

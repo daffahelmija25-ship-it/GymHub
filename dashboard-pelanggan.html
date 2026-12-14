@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pelanggan - GymHub Indonesia</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #cbd5e1;
+        }
+        .clean-card {
+            background-color: #131b2e;
+            border: 1px solid #1e293b;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printablePassContent, #printablePassContent * {
+                visibility: visible;
+            }
+            #printablePassContent {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 flex flex-col min-h-screen">
+
+    <!-- Top Demo Role Bar -->
+    <div class="bg-[#0f172a] border-b border-slate-800/80 px-4 py-2 text-xs">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-slate-400">
+                <a href="index.html" class="hover:text-emerald-400 transition">&larr; Kembali ke Marketplace Gym</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-slate-500 hidden sm:inline">Uji Coba Peran Akun:</span>
+                <button onclick="quickSwitchRole('pelanggan')" class="px-2.5 py-0.5 rounded font-bold text-[11px] bg-emerald-500 text-slate-950">
+                    Pelanggan (Aktif)
+                </button>
+                <button onclick="quickSwitchRole('mitra')" class="px-2.5 py-0.5 rounded text-slate-400 hover:text-white text-[11px] hover:bg-slate-800">
+                    Mitra Gym
+                </button>
+                <button onclick="quickSwitchRole('admin')" class="px-2.5 py-0.5 rounded text-slate-400 hover:text-white text-[11px] hover:bg-slate-800">
+                    Admin Audit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clean Header -->
+    <header class="bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/70 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-base shadow-sm">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-black tracking-tight text-white">Gym<span class="text-emerald-400">Hub</span></span>
+                    <span class="text-[10px] text-slate-400 font-semibold ml-1">Portal Member</span>
+                </div>
+            </a>
+
+            <div class="flex items-center space-x-3">
+                <div id="navUserBadge"></div>
+                <button onclick="logoutUser()" class="text-xs text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-xl border border-slate-700/80 hover:border-rose-500/30 transition">
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 space-y-6">
+        
+        <!-- Header Pelanggan Welcome -->
+        <div class="clean-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl font-bold border border-emerald-500/30" id="memberAvatarLetter">
+                    D
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold text-white">Halo, <span id="memberGreetingName">Daffa Helmija</span>!</h1>
+                        <span class="bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold px-2 py-0.5 rounded border border-emerald-500/20" id="memberTypeBadge">Member Nasional</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        <span id="memberEmail">daffa.helmija@gmail.com</span> &bull; 
+                        Kota: <span class="text-slate-300" id="memberKecamatan">Jakarta Selatan</span>
+                    </p>
+                </div>
+            </div>
+            
+            <button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl bg-[#172033] hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium transition flex items-center gap-1.5">
+                <i class="fa-solid fa-user-pen text-emerald-400"></i> Ganti Nama / Profil
+            </button>
+        </div>
+
+        <!-- 2 Kolom Layout: Kartu Digital QR Pass & Membership Aktif -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- KARTU DIGITAL MEMBER PASS (5 Kolom) -->
+            <div class="lg:col-span-5">
+                <div class="clean-card rounded-2xl p-6 text-center space-y-4">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-emerald-400 font-bold uppercase tracking-wider text-[10px]">Digital Access Card</span>
+                        <span class="bg-emerald-500/10 text-emerald-400 font-semibold px-2 py-0.5 rounded text-[10px]">AKTIF</span>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl w-44 h-44 mx-auto flex items-center justify-center shadow-md">
+                        <img id="digitalPassQrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=GH-PASS-DAFFA-TITANIUM-2026" alt="QR Pass" class="w-full h-full object-contain">
+                    </div>
+
+                    <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 text-left text-xs space-y-1.5">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Cabang Gym:</span>
+                            <strong class="text-white" id="cardGymName">Titanium Elite Fitness</strong>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Paket:</span>
+                            <span class="text-emerald-400 font-semibold" id="cardPackageName">Monthly Pass Umum</span>
+                        </div>
+                        <div class="flex justify-between border-t border-slate-800/80 pt-1 text-[11px]">
+                            <span class="text-slate-500">Masa Berlaku:</span>
+                            <span class="text-slate-200" id="cardExpiryDate">s/d 15 Des 2026</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="button" onclick="printCurrentMemberPass()" class="w-full bg-[#172033] hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-print text-emerald-400"></i> Cetak / Simpan E-Pass (PDF)
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500">Tunjukkan QR code ini ke kasir/resepsionis gym untuk presensi.</p>
+                </div>
+            </div>
+
+            <!-- STATISTIK & DETAIL STATUS (7 Kolom) -->
+            <div class="lg:col-span-7 space-y-4">
+                
+                <div class="grid grid-cols-3 gap-3 text-xs">
+                    <div class="clean-card p-4 rounded-xl text-center">
+                        <span class="text-slate-400 text-[11px] block">Membership Aktif</span>
+                        <strong class="text-xl font-bold text-emerald-400 mt-1 block">1</strong>
+                        <span class="text-[10px] text-slate-500">Pusat Gym</span>
+                    </div>
+                    <div class="clean-card p-4 rounded-xl text-center">
+                        <span class="text-slate-400 text-[11px] block">Total Pesanan</span>
+                        <strong class="text-xl font-bold text-white mt-1 block" id="statTotalOrders">2</strong>
+                        <span class="text-[10px] text-slate-500">Transaksi</span>
+                    </div>
+                    <div class="clean-card p-4 rounded-xl text-center">
+                        <span class="text-slate-400 text-[11px] block">Sisa Masa Aktif</span>
+                        <strong class="text-xl font-bold text-amber-400 mt-1 block">30</strong>
+                        <span class="text-[10px] text-slate-500">Hari Lagi</span>
+                    </div>
+                </div>
+
+                <!-- Info Keanggotaan Berjalan -->
+                <div class="clean-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider">Detail Keanggotaan Berjalan</h3>
+                    <div id="activeMembershipDetails" class="space-y-2 text-xs">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIWAYAT PESANAN (Fitur 2 & 5) -->
+        <div class="clean-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800/80 pb-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-white">Riwayat Transaksi & Paket Saya</h2>
+                    <p class="text-[11px] text-slate-400">Daftar transaksi pemesanan paket gym yang pernah Anda lakukan.</p>
+                </div>
+                <button onclick="renderOrdersTable()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 bg-[#172033] rounded-lg">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Perbarui
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-300">
+                    <thead class="bg-[#0b0f19] text-slate-400 uppercase text-[10px] font-semibold border-b border-slate-800">
+                        <tr>
+                            <th class="py-2.5 px-3">Invoice</th>
+                            <th class="py-2.5 px-3">Mitra Gym</th>
+                            <th class="py-2.5 px-3">Masa Berlaku</th>
+                            <th class="py-2.5 px-3">Total</th>
+                            <th class="py-2.5 px-3">Pembayaran</th>
+                            <th class="py-2.5 px-3">Status Mitra</th>
+                            <th class="py-2.5 px-3 text-center">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="memberOrdersTableBody" class="divide-y divide-slate-800/80">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL EDIT PROFILE NAMA PELANGGAN -->
+    <div id="editProfileModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-[#131b2e] border border-slate-700/80 rounded-2xl max-w-sm w-full p-6 relative shadow-2xl space-y-4 text-xs">
+            <button onclick="closeModal('editProfileModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div>
+                <h3 class="font-bold text-base text-white">Perbarui Profil Pelanggan</h3>
+                <p class="text-slate-400 text-[11px] mt-0.5">Ubah nama akun dan kontak yang tercantum pada tiket QR Pass.</p>
+            </div>
+
+            <form onsubmit="handleSaveProfile(event)" class="space-y-3">
+                <div>
+                    <label class="block text-slate-300 mb-1 font-medium">Nama Lengkap Pelanggan *</label>
+                    <input type="text" id="editProfileName" required class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1 font-medium">Email Akun</label>
+                    <input type="email" id="editProfileEmail" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1 font-medium">Nomor WhatsApp</label>
+                    <input type="tel" id="editProfilePhone" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1 font-medium">Kota Domisili</label>
+                    <input type="text" id="editProfileKecamatan" placeholder="Contoh: Jakarta Selatan" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1 font-medium">Tipe Pengguna</label>
+                    <input type="text" id="editProfileTipe" placeholder="Contoh: Mahasiswa / Umum" class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('editProfileModal')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white bg-slate-800">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+                        Simpan Profil
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL REVIEW DARI PELANGGAN (FITUR 6) -->
+    <div id="reviewModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-[#131b2e] border border-slate-700/80 rounded-2xl max-w-sm w-full p-6 relative shadow-2xl space-y-4 text-xs">
+            <button onclick="closeModal('reviewModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div>
+                <h3 class="font-bold text-base text-white">Beri Ulasan Nyata</h3>
+                <p class="text-slate-400 text-[11px] mt-0.5">Ulasan Anda untuk <span id="reviewModalGymName" class="text-emerald-400 font-bold">Gym</span></p>
+            </div>
+
+            <div>
+                <label class="block text-slate-300 mb-1">Pilih Skor Bintang:</label>
+                <div class="flex items-center gap-1.5 text-amber-400 text-base cursor-pointer" id="modalStars">
+                    <span onclick="setModalStar(1)">★</span>
+                    <span onclick="setModalStar(2)">★</span>
+                    <span onclick="setModalStar(3)">★</span>
+                    <span onclick="setModalStar(4)">★</span>
+                    <span onclick="setModalStar(5)">★</span>
+                    <span id="modalStarText" class="text-slate-400 text-xs ml-1">5 Bintang</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-slate-300 mb-1">Pengalaman Latihan Anda:</label>
+                <textarea id="modalReviewComment" rows="3" placeholder="Tuliskan ulasan tentang kebersihan, instruktur, alat..." class="w-full bg-[#0b0f19] border border-slate-700/80 rounded-xl px-3 py-2 text-slate-200 text-xs"></textarea>
+            </div>
+
+            <button onclick="submitModalReview()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2 rounded-xl text-xs transition">
+                Simpan Ulasan
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL CETAK TIKET / E-PASS (Print-Ready) -->
+    <div id="printTicketModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-[#131b2e] border border-slate-700 rounded-2xl max-w-md w-full p-6 relative shadow-2xl space-y-4 text-xs">
+            <button onclick="closeModal('printTicketModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white print:hidden">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+
+            <!-- Printable Card Area -->
+            <div id="printablePassContent" class="bg-white text-slate-900 p-5 rounded-2xl border-2 border-slate-300 space-y-3.5 shadow-sm">
+                <!-- Header -->
+                <div class="flex justify-between items-start border-b-2 border-slate-900 pb-2.5">
+                    <div>
+                        <span class="text-[10px] font-black tracking-wider uppercase text-emerald-700">GymHub Indonesia</span>
+                        <h2 class="text-base font-black text-slate-950">E-PASS KEBUGARAN RESMI</h2>
+                        <span class="text-[9px] text-slate-500 font-mono">Platform Berizin OSS (NIB & SKU)</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[9px] text-slate-500 block">No. Invoice:</span>
+                        <strong class="font-mono text-[11px] text-slate-900" id="printPassInvoice">INV-GH-2611-001</strong>
+                    </div>
+                </div>
+
+                <!-- Info Grid -->
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <div class="space-y-0.5">
+                        <span class="text-slate-500 block text-[10px]">Nama Member:</span>
+                        <strong class="text-xs font-bold text-slate-950 block" id="printPassNama">Daffa Helmija</strong>
+                        <span class="text-slate-600 block text-[10px]" id="printPassKontak">081234567890</span>
+                    </div>
+                    <div class="space-y-0.5 text-right">
+                        <span class="text-slate-500 block text-[10px]">Mitra Gym:</span>
+                        <strong class="text-xs font-bold text-slate-950 block" id="printPassGym">Titanium Elite Fitness</strong>
+                        <span class="text-slate-600 block text-[10px]" id="printPassKota">Jakarta Selatan</span>
+                    </div>
+                </div>
+
+                <!-- Paket & Tanggal Box -->
+                <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-200 grid grid-cols-3 gap-2 text-center text-[10px]">
+                    <div>
+                        <span class="text-slate-500 block">Paket:</span>
+                        <strong class="text-slate-900 text-[10px]" id="printPassPaket">Monthly Pass</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block">Mulai:</span>
+                        <strong class="text-slate-900 text-[10px]" id="printPassMulai">15 Nov 2026</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block">Berlaku Sampai:</span>
+                        <strong class="text-emerald-700 font-bold text-[10px]" id="printPassBerakhir">15 Des 2026</strong>
+                    </div>
+                </div>
+
+                <!-- QR Box -->
+                <div class="flex items-center justify-between border-t border-slate-200 pt-2.5">
+                    <div class="text-[10px] text-slate-600 space-y-0.5">
+                        <p class="font-semibold text-slate-800">Petunjuk Presensi:</p>
+                        <p>&bull; Tunjukkan QR Pass ini ke resepsionis.</p>
+                        <p>&bull; Berlaku untuk fasilitas standar gym.</p>
+                        <p>&bull; Status: <span class="text-emerald-600 font-bold">LUNAS / AKTIF</span></p>
+                    </div>
+                    <div class="w-20 h-20 p-1 bg-white border border-slate-300 rounded-lg flex items-center justify-center">
+                        <img id="printPassQrImg" src="" alt="QR" class="w-full h-full object-contain">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button type="button" onclick="closeModal('printTicketModal')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold">
+                    Tutup
+                </button>
+                <button type="button" onclick="executePrint()" class="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-md">
+                    <i class="fa-solid fa-print"></i> Cetak Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script src="app.js"></script>
+    <script>
+        let modalSelectedStar = 5;
+        let targetGymId = 'titanium-jakarta';
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('flex');
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openEditProfileModal() {
+            const user = getCurrentUser() || { nama: "Daffa Helmija", email: "daffa.helmija@gmail.com", phone: "081234567890", kecamatan: "Jakarta Selatan", tipe: "Member Nasional" };
+            document.getElementById('editProfileName').value = user.nama || '';
+            document.getElementById('editProfileEmail').value = user.email || '';
+            document.getElementById('editProfilePhone').value = user.phone || '';
+            document.getElementById('editProfileKecamatan').value = user.kecamatan || user.kota || 'Jakarta Selatan';
+            document.getElementById('editProfileTipe').value = user.tipe || 'Member Nasional';
+            openModal('editProfileModal');
+        }
+
+        function handleSaveProfile(e) {
+            e.preventDefault();
+            const newName = document.getElementById('editProfileName').value.trim();
+            const newEmail = document.getElementById('editProfileEmail').value.trim();
+            const newPhone = document.getElementById('editProfilePhone').value.trim();
+            const newKec = document.getElementById('editProfileKecamatan').value.trim();
+            const newTipe = document.getElementById('editProfileTipe').value.trim();
+
+            if (!newName) {
+                alert('Nama pelanggan tidak boleh kosong.');
+                return;
+            }
+
+            updateCustomerProfile({
+                nama: newName,
+                email: newEmail,
+                phone: newPhone,
+                kecamatan: newKec,
+                kota: newKec,
+                tipe: newTipe
+            });
+
+            closeModal('editProfileModal');
+            loadCustomerDashboard();
+            updateNavUserBadge();
+            showNotification(`Nama pelanggan berhasil diubah menjadi "${newName}"!`);
+        }
+
+        function loadCustomerDashboard() {
+            const user = getCurrentUser() || {
+                nama: "Daffa Helmija",
+                email: "daffa.helmija@gmail.com",
+                phone: "081234567890",
+                kecamatan: "Jakarta Selatan",
+                tipe: "Member Nasional"
+            };
+
+            document.getElementById('memberGreetingName').innerText = user.nama;
+            document.getElementById('memberAvatarLetter').innerText = user.nama.charAt(0).toUpperCase();
+            document.getElementById('memberEmail').innerText = user.email;
+            document.getElementById('memberKecamatan').innerText = user.kecamatan || user.kota || "Jakarta Selatan";
+            document.getElementById('memberTypeBadge').innerText = user.tipe || "Member Nasional";
+
+            renderOrdersTable();
+        }
+
+        function renderOrdersTable() {
+            const orders = getOrders();
+            const tbody = document.getElementById('memberOrdersTableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('statTotalOrders').innerText = orders.length;
+
+            if (orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">Belum ada pesanan aktif.</td></tr>`;
+                return;
+            }
+
+            const firstOrder = orders[0];
+            document.getElementById('cardGymName').innerText = firstOrder.gymNama;
+            document.getElementById('cardPackageName').innerText = firstOrder.paket;
+            document.getElementById('cardExpiryDate').innerText = `s/d ${formatDate(firstOrder.tanggalBerakhir)}`;
+            document.getElementById('digitalPassQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${firstOrder.qrToken}`;
+
+            document.getElementById('activeMembershipDetails').innerHTML = `
+                <div class="bg-[#0b0f19] p-3 rounded-xl border border-slate-800 grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <span class="text-slate-500 text-[10px] block">Mitra Gym:</span>
+                        <strong class="text-white">${firstOrder.gymNama}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 text-[10px] block">Paket:</span>
+                        <strong class="text-emerald-400">${firstOrder.paket}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 text-[10px] block">Mulai Latihan:</span>
+                        <span class="text-slate-300">${formatDate(firstOrder.tanggalMulai)}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 text-[10px] block">Berlaku Sampai:</span>
+                        <strong class="text-amber-400">${formatDate(firstOrder.tanggalBerakhir)}</strong>
+                    </div>
+                </div>
+            `;
+
+            orders.forEach(o => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/30 transition";
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-mono font-bold text-emerald-400 text-[11px]">${o.id}</td>
+                    <td class="py-2.5 px-3">
+                        <strong class="text-white block">${o.gymNama}</strong>
+                        <span class="text-[10px] text-slate-400">${o.paket}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-[11px] text-slate-300">
+                        ${formatDate(o.tanggalMulai)} - ${formatDate(o.tanggalBerakhir)}
+                    </td>
+                    <td class="py-2.5 px-3 font-semibold text-white">${formatRupiah(o.totalBayar)}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="text-emerald-400 text-[10px] font-semibold">${o.status}</span>
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <span class="text-xs ${o.statusMitra === 'Diterima' ? 'text-emerald-400' : 'text-amber-400'}">${o.statusMitra || 'Diterima'}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-center space-x-1">
+                        <button onclick="printMemberPassById('${o.id}')" class="px-2 py-0.5 bg-[#172033] hover:bg-slate-700 text-slate-300 rounded text-[11px] border border-slate-700" title="Cetak e-pass ini">
+                            <i class="fa-solid fa-print text-emerald-400"></i> Cetak
+                        </button>
+                        <button onclick="openReviewModal('${o.gymId}', '${o.gymNama}')" class="px-2 py-0.5 bg-[#172033] hover:bg-slate-700 text-amber-400 rounded text-[11px] border border-slate-700">
+                            ★ Ulas
+                        </button>
+                        <button onclick="handleDeleteMemberOrder('${o.id}')" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 hover:text-rose-200 border border-rose-500/30 text-[10px] transition inline-flex items-center gap-1" title="Hapus pesanan ini">
+                            <i class="fa-solid fa-trash"></i> Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function printCurrentMemberPass() {
+            const orders = getOrders();
+            if (orders.length === 0) {
+                alert('Belum ada pesanan aktif untuk dicetak.');
+                return;
+            }
+            printMemberPassById(orders[0].id);
+        }
+
+        function printMemberPassById(orderId) {
+            const orders = getOrders();
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById('printPassInvoice').innerText = order.id;
+            document.getElementById('printPassNama').innerText = order.customerNama;
+            document.getElementById('printPassKontak').innerText = order.customerPhone || order.customerEmail || '-';
+            document.getElementById('printPassGym').innerText = order.gymNama;
+            document.getElementById('printPassKota').innerText = order.kota || "Nasional";
+            document.getElementById('printPassPaket').innerText = order.paket;
+            document.getElementById('printPassMulai').innerText = formatDate(order.tanggalMulai);
+            document.getElementById('printPassBerakhir').innerText = formatDate(order.tanggalBerakhir);
+            document.getElementById('printPassQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${order.qrToken}`;
+
+            openModal('printTicketModal');
+        }
+
+        function executePrint() {
+            window.print();
+        }
+
+        function openReviewModal(gymId, gymName) {
+            targetGymId = gymId;
+            document.getElementById('reviewModalGymName').innerText = gymName;
+            openModal('reviewModal');
+        }
+
+        function setModalStar(num) {
+            modalSelectedStar = num;
+            const stars = document.querySelectorAll('#modalStars span:not(#modalStarText)');
+            stars.forEach((s, i) => {
+                s.className = i < num ? "text-amber-400" : "text-slate-600";
+            });
+            document.getElementById('modalStarText').innerText = `${num} Bintang`;
+        }
+
+        function submitModalReview() {
+            const comment = document.getElementById('modalReviewComment').value.trim();
+            if (!comment) {
+                alert('Tolong ketikkan ulasan Anda.');
+                return;
+            }
+
+            const user = getCurrentUser() || { nama: "Daffa Helmija", tipe: "Member Nasional" };
+
+            addReview({
+                gymId: targetGymId,
+                userName: user.nama,
+                role: user.tipe || "Member",
+                rating: modalSelectedStar,
+                tanggal: new Date().toISOString().split('T')[0],
+                komentar: comment
+            });
+
+            closeModal('reviewModal');
+            document.getElementById('modalReviewComment').value = '';
+            showNotification('Ulasan Anda telah ditambahkan!');
+        }
+
+        function handleDeleteMemberOrder(orderId) {
+            if (confirm(`Hapus riwayat pesanan ${orderId}?`)) {
+                deleteOrder(orderId);
+                showNotification(`Pesanan ${orderId} telah dihapus.`);
+                renderOrdersTable();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCustomerDashboard();
+        });
+    </script>
+</body>
+</html>
